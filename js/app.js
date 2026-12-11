@@ -609,11 +609,14 @@ function sendVirtualHug() {
 }
 
 // =========================================================================
-// PEMUTAR MUSIK SUASANA AMBIENT (WEB AUDIO API)
+// PEMUTAR MUSIK (YOUTUBE IFRAME API)
 // =========================================================================
-let audioCtx = null;
+const YT_VIDEO_ID = 'grp6FCnioMM'; // Nadhif Basalamah - kota ini tak sama tanpamu
+let ytPlayer = null;
+let ytReady = false;
+let ytPendingPlay = false;
 let isPlayingMusic = false;
-let musicInterval = null;
+let lyricTimer = null;
 
 const lyricsList = [
     '"Di antara riuh dunia, suaramu adalah rumah paling tenang..."',
@@ -622,67 +625,61 @@ const lyricsList = [
 ];
 let lyricIndex = 0;
 
-function playWarmChord() {
-    if (!audioCtx) return;
-    // Akor mayor 7 hangat (Fmaj7 -> Cmaj7)
-    const chords = [
-        [174.61, 220.00, 261.63, 329.63], // Fmaj7
-        [130.81, 196.00, 246.94, 329.63]  // Cmaj7
-    ];
-    const chord = chords[lyricIndex % chords.length];
-    const now = audioCtx.currentTime;
-
-    chord.forEach((freq, idx) => {
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(freq, now + idx * 0.15);
-
-        gain.gain.setValueAtTime(0.001, now + idx * 0.15);
-        gain.gain.exponentialRampToValueAtTime(0.035, now + idx * 0.15 + 0.8);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.15 + 3.8);
-
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-
-        osc.start(now + idx * 0.15);
-        osc.stop(now + idx * 0.15 + 4);
-    });
-
+function rotateLyric() {
     lyricIndex++;
     document.getElementById('song-lyric').textContent = lyricsList[lyricIndex % lyricsList.length];
 }
 
+function setMusicUI(playing, statusText) {
+    isPlayingMusic = playing;
+    document.getElementById('icon-play').classList.toggle('hidden', playing);
+    document.getElementById('icon-pause').classList.toggle('hidden', !playing);
+    document.getElementById('audio-eq').classList.toggle('eq-playing', playing);
+    if (statusText) document.getElementById('music-status').textContent = statusText;
+    clearInterval(lyricTimer);
+    if (playing) lyricTimer = setInterval(rotateLyric, 6000);
+}
+
+function onYTStateChange(e) {
+    const S = window.YT.PlayerState;
+    if (e.data === S.PLAYING) setMusicUI(true, 'Sedang mengalun...');
+    else if (e.data === S.PAUSED) setMusicUI(false, 'Dijeda • Ketuk untuk lanjut');
+    else if (e.data === S.ENDED) { ytPlayer.seekTo(0); ytPlayer.playVideo(); } // ulang terus
+}
+
+// Dipanggil otomatis oleh YouTube IFrame API setelah skrip dimuat
+window.onYouTubeIframeAPIReady = function () {
+    ytPlayer = new window.YT.Player('yt-player', {
+        videoId: YT_VIDEO_ID,
+        playerVars: { playsinline: 1, rel: 0, modestbranding: 1 },
+        events: {
+            onReady: () => {
+                ytReady = true;
+                if (ytPendingPlay) { ytPendingPlay = false; ytPlayer.playVideo(); }
+            },
+            onStateChange: onYTStateChange,
+            onError: () => setMusicUI(false, 'Video tidak bisa diputar')
+        }
+    });
+};
+
+function loadYouTubeAPI() {
+    if (document.getElementById('yt-api-script')) return;
+    const tag = document.createElement('script');
+    tag.id = 'yt-api-script';
+    tag.src = 'https://www.youtube.com/iframe_api';
+    document.head.appendChild(tag);
+}
+
 function toggleAmbientMusic() {
-    const btnPlay = document.getElementById('icon-play');
-    const btnPause = document.getElementById('icon-pause');
-    const eq = document.getElementById('audio-eq');
-    const status = document.getElementById('music-status');
-
-    if (!isPlayingMusic) {
-        if (!audioCtx) {
-            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        }
-        if (audioCtx.state === 'suspended') {
-            audioCtx.resume();
-        }
-        isPlayingMusic = true;
-        playWarmChord();
-        musicInterval = setInterval(playWarmChord, 4200);
-
-        btnPlay.classList.add('hidden');
-        btnPause.classList.remove('hidden');
-        eq.classList.add('eq-playing');
-        status.textContent = 'Sedang mengalun lembut...';
-    } else {
-        isPlayingMusic = false;
-        clearInterval(musicInterval);
-
-        btnPlay.classList.remove('hidden');
-        btnPause.classList.add('hidden');
-        eq.classList.remove('eq-playing');
-        status.textContent = 'Dijeda • Ketuk untuk lanjut';
+    if (!ytReady) {
+        // Pemutar belum siap: muat dulu, lalu putar otomatis saat siap
+        ytPendingPlay = true;
+        document.getElementById('music-status').textContent = 'Memuat lagu...';
+        loadYouTubeAPI();
+        return;
     }
+    if (isPlayingMusic) ytPlayer.pauseVideo(); else ytPlayer.playVideo();
 }
 
 // =========================================================================
