@@ -618,6 +618,23 @@ let ytPendingPlay = false;
 let isPlayingMusic = false;
 let lyricTimer = null;
 
+// Musik latar utama: file mp3 lokal. Jika file tidak ada / gagal dimuat, pakai YouTube.
+const bgAudio = document.getElementById('bg-audio');
+let audioOk = !!bgAudio && bgAudio.networkState !== 3 && !bgAudio.error;
+
+function useYouTubeFallback() {
+    audioOk = false;
+    document.getElementById('yt-wrap').classList.remove('hidden');
+    loadYouTubeAPI();
+}
+
+if (bgAudio) {
+    bgAudio.volume = 0.4;
+    bgAudio.addEventListener('error', useYouTubeFallback);
+    bgAudio.addEventListener('play', () => setMusicUI(true, 'Sedang mengalun...'));
+    bgAudio.addEventListener('pause', () => setMusicUI(false, 'Dijeda • Ketuk untuk lanjut'));
+}
+
 const lyricsList = [
     '"Di antara riuh dunia, suaramu adalah rumah paling tenang..."',
     '"Setiap detik bersamamu adalah melodi yang tak pernah bosan kuulang..."',
@@ -664,6 +681,7 @@ window.onYouTubeIframeAPIReady = function () {
 };
 
 function loadYouTubeAPI() {
+    document.getElementById('yt-wrap').classList.remove('hidden');
     if (document.getElementById('yt-api-script')) return;
     const tag = document.createElement('script');
     tag.id = 'yt-api-script';
@@ -672,6 +690,10 @@ function loadYouTubeAPI() {
 }
 
 function toggleAmbientMusic() {
+    if (audioOk) {
+        if (bgAudio.paused) bgAudio.play().catch(useYouTubeFallback); else bgAudio.pause();
+        return;
+    }
     if (!ytReady) {
         // Pemutar belum siap: muat dulu, lalu putar otomatis saat siap
         ytPendingPlay = true;
@@ -746,10 +768,22 @@ function initAll() {
     renderBucketList();
     renderDailyNote();
     renderCustomNotes();
+    const sn = document.getElementById('splash-names');
+    if (sn) sn.textContent = `${appState.name1} & ${appState.name2}`;
     updateCounter();
 }
 
 // Inisialisasi saat halaman dimuat
 initAll();
 setInterval(updateCounter, 1000);
-loadYouTubeAPI();
+if (!audioOk) useYouTubeFallback();
+
+// Layar pembuka: ketukan pengguna mengizinkan browser memutar musik
+function enterSite() {
+    const splash = document.getElementById('splash');
+    splash.classList.add('opacity-0', 'pointer-events-none');
+    setTimeout(() => splash.remove(), 700);
+    document.body.classList.remove('overflow-hidden');
+    toggleAmbientMusic();
+}
+document.body.classList.add('overflow-hidden');
