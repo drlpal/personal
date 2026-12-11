@@ -752,3 +752,4 @@ function initAll() {
 // Inisialisasi saat halaman dimuat
 initAll();
 setInterval(updateCounter, 1000);
+loadYouTubeAPI();
