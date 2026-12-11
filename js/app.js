@@ -1,0 +1,639 @@
+// =========================================================================
+// DATA DEFAULT & STATE MANAGEMENT (localStorage)
+// =========================================================================
+const STORAGE_KEY = 'ruang_kita_couple_data_v1';
+
+const defaultData = {
+    name1: 'Arka',
+    name2: 'Nadia',
+    startDate: '2024-02-14T19:00',
+    subtitle: 'Ruang Kecil Tempat Cerita Kita Tumbuh',
+    quote: '"Dari ribuan kebetulan di dunia ini, bertemu dan berjalan beriringan denganmu adalah hal paling hangat yang pernah terjadi."',
+    theme: 'terracotta',
+    memories: [
+        {
+            id: 'm1',
+            title: 'Pertama Kali Bertemu',
+            date: '14 Februari 2024',
+            illustration: 'coffee',
+            story: 'Dua cangkir kopi yang mendingin karena kita terlalu asyik bercerita hingga lupa waktu. Dari sinilah semuanya bermula.',
+            rotate: '-1.5deg'
+        },
+        {
+            id: 'm2',
+            title: 'Menyaksikan Senja Bersama',
+            date: '28 April 2024',
+            illustration: 'sunset',
+            story: 'Langit jingga sore itu terasa jauh lebih indah karena ada kamu di sampingku, tertawa kecil membicarakan hal-hal sederhana.',
+            rotate: '1.2deg'
+        },
+        {
+            id: 'm3',
+            title: 'Malam Panjang Penuh Tawa',
+            date: '19 Agustus 2024',
+            illustration: 'stars',
+            story: 'Berjalan menyusuri lampu kota sambil berbagi earphone dan menyanyikan lagu favorit kita berdua.',
+            rotate: '-1deg'
+        }
+    ],
+    letters: [
+        {
+            id: 'l1',
+            title: 'Buka saat kamu rindu',
+            body: 'Hai sayang,\n\nKalau kamu membuka amplop ini, berarti jarak atau kesibukan sedang membuat kita sedikit berjauhan. Pejamkan mata sebentar ya—ingat bahwa di sudut kota ini, ada aku yang selalu memikirkanmu dan tidak sabar untuk segera memelukmu lagi.'
+        },
+        {
+            id: 'l2',
+            title: 'Buka saat harimu berat',
+            body: 'Tarik napas pelan-pelan, ya.\n\nKamu tidak harus selalu kuat setiap saat. Kalau hari ini terasa melelahkan, bersandarlah sebentar. Aku sangat bangga dengan setiap langkah kecil yang sudah kamu perjuangkan hari ini. Aku selalu ada di timmu.'
+        },
+        {
+            id: 'l3',
+            title: 'Alasan aku sayang kamu',
+            body: 'Bukan hanya karena senyummu yang menenangkan, tapi karena cara kamu peduli pada hal-hal kecil, caramu mendengarkan ceritaku tanpa menghakimi, dan rasa aman yang selalu hadir setiap kali aku bersamamu.'
+        }
+    ],
+    bucketList: [
+        { id: 'b1', text: 'Road trip berdua menyusuri pantai saat matahari terbenam', done: true },
+        { id: 'b2', text: 'Masak resep makan malam favorit bersama di dapur', done: false },
+        { id: 'b3', text: 'Nonton konser musisi kesukaan kita di barisan depan', done: false },
+        { id: 'b4', text: 'Piknik sore sambil baca buku dan makan camilan', done: true },
+        { id: 'b5', text: 'Foto studio bertema vintage hitam-putih', done: false }
+    ]
+};
+
+let appState = loadData();
+let activeLetterId = null;
+
+function loadData() {
+    try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+            return { ...defaultData, ...JSON.parse(saved) };
+        }
+    } catch (e) {
+        console.error('Gagal memuat data:', e);
+    }
+    return JSON.parse(JSON.stringify(defaultData));
+}
+
+function saveData() {
+    try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+    } catch (e) {
+        console.error('Gagal menyimpan data:', e);
+    }
+}
+
+// =========================================================================
+// ILUSTRASI SVG HANGAT UNTUK KARTU POLAROID
+// =========================================================================
+function getIllustrationSVG(type) {
+    const svgs = {
+        coffee: `
+            <svg viewBox="0 0 320 190" class="w-full h-full object-cover">
+                <rect width="320" height="190" fill="#F5E6D8"/>
+                <circle cx="245" cy="52" r="28" fill="#E8C3A5" opacity="0.7"/>
+                <path d="M0 145 Q160 130 320 145 L320 190 L0 190 Z" fill="#DFC3AC"/>
+                <!-- Dua Cangkir Hangat -->
+                <g transform="translate(95, 78)">
+                    <path d="M10 25 H55 V55 C55 68 45 75 32.5 75 C20 75 10 68 10 55 Z" fill="#C86D51"/>
+                    <path d="M55 32 H63 C68 32 71 36 71 42 C71 48 68 52 63 52 H55" fill="none" stroke="#C86D51" stroke-width="5"/>
+                    <path d="M24 14 Q20 6 26 0 M38 14 Q34 6 40 0" fill="none" stroke="#9C7A65" stroke-width="2.5" stroke-linecap="round"/>
+                </g>
+                <g transform="translate(155, 84)">
+                    <path d="M10 25 H52 V52 C52 64 42 70 31 70 C20 70 10 64 10 52 Z" fill="#7A9A82"/>
+                    <path d="M52 32 H59 C64 32 67 36 67 41 C67 46 64 50 59 50 H52" fill="none" stroke="#7A9A82" stroke-width="4.5"/>
+                    <path d="M26 14 Q22 7 28 1" fill="none" stroke="#9C7A65" stroke-width="2.5" stroke-linecap="round"/>
+                </g>
+                <path d="M158 56 C158 51 151 48 148 53 C145 48 138 51 138 56 C138 63 148 69 148 69 C148 69 158 63 158 56 Z" fill="#C86D51"/>
+            </svg>`,
+        sunset: `
+            <svg viewBox="0 0 320 190" class="w-full h-full object-cover">
+                <rect width="320" height="190" fill="#F9DEC9"/>
+                <circle cx="160" cy="112" r="46" fill="#E88D67"/>
+                <path d="M0 125 Q85 105 170 125 T320 120 L320 190 L0 190 Z" fill="#C86D51" opacity="0.85"/>
+                <path d="M0 145 Q110 132 220 148 T320 142 L320 190 L0 190 Z" fill="#593E34"/>
+                <path d="M65 55 Q72 48 79 55 Q86 48 93 55" fill="none" stroke="#8C5A48" stroke-width="2" stroke-linecap="round"/>
+                <path d="M215 45 Q220 40 225 45 Q230 40 235 45" fill="none" stroke="#8C5A48" stroke-width="2" stroke-linecap="round"/>
+            </svg>`,
+        stars: `
+            <svg viewBox="0 0 320 190" class="w-full h-full object-cover">
+                <rect width="320" height="190" fill="#23273D"/>
+                <circle cx="245" cy="48" r="22" fill="#F4D598"/>
+                <circle cx="236" cy="43" r="20" fill="#23273D"/>
+                <circle cx="65" cy="42" r="2.2" fill="#FFFDF9"/>
+                <circle cx="115" cy="68" r="1.8" fill="#F4D598"/>
+                <circle cx="175" cy="36" r="2.5" fill="#FFFDF9"/>
+                <circle cx="140" cy="92" r="1.5" fill="#FFFDF9"/>
+                <circle cx="280" cy="88" r="2" fill="#F4D598"/>
+                <path d="M0 148 Q160 125 320 152 L320 190 L0 190 Z" fill="#171A29"/>
+                <path d="M88 34 L90 41 L97 43 L90 45 L88 52 L86 45 L79 43 L86 41 Z" fill="#F4D598"/>
+            </svg>`,
+        flowers: `
+            <svg viewBox="0 0 320 190" class="w-full h-full object-cover">
+                <rect width="320" height="190" fill="#EFECE6"/>
+                <circle cx="160" cy="95" r="65" fill="#E3DDD1" opacity="0.6"/>
+                <path d="M160 165 V95 M160 135 Q135 120 125 105 M160 125 Q185 110 195 95" stroke="#688B72" stroke-width="4" stroke-linecap="round" fill="none"/>
+                <circle cx="160" cy="82" r="16" fill="#D97B66"/>
+                <circle cx="160" cy="82" r="6" fill="#F4D598"/>
+                <circle cx="122" cy="98" r="13" fill="#E5A99B"/>
+                <circle cx="122" cy="98" r="5" fill="#F4D598"/>
+                <circle cx="198" cy="88" r="14" fill="#C86D51"/>
+                <circle cx="198" cy="88" r="5" fill="#F4D598"/>
+            </svg>`
+    };
+    return svgs[type] || svgs.coffee;
+}
+
+// =========================================================================
+// RENDER UI COMPONENTS
+// =========================================================================
+function applyTheme(themeName) {
+    document.documentElement.setAttribute('data-theme', themeName);
+    document.querySelectorAll('.theme-btn').forEach(btn => {
+        if (btn.dataset.themeChoice === themeName) {
+            btn.classList.add('ring-2', 'ring-accent', 'bg-accentSoft/40');
+        } else {
+            btn.classList.remove('ring-2', 'ring-accent', 'bg-accentSoft/40');
+        }
+    });
+}
+
+function renderHeaderAndHero() {
+    document.getElementById('display-name-1').textContent = appState.name1;
+    document.getElementById('display-name-2').textContent = appState.name2;
+    document.getElementById('footer-names').textContent = `${appState.name1} & ${appState.name2}`;
+    document.getElementById('display-subtitle').textContent = appState.subtitle;
+    document.getElementById('display-quote').textContent = appState.quote;
+
+    const d = new Date(appState.startDate);
+    if (!isNaN(d.getTime())) {
+        const options = { day: 'numeric', month: 'long', year: 'numeric' };
+        document.getElementById('display-start-date').textContent = d.toLocaleDateString('id-ID', options);
+    }
+}
+
+function renderMemories() {
+    const grid = document.getElementById('memories-grid');
+    grid.innerHTML = appState.memories.map((mem, idx) => {
+        const rot = mem.rotate || (idx % 2 === 0 ? '-1deg' : '1.2deg');
+        return `
+        <article class="polaroid-card rounded-2xl p-4 pb-6 relative flex flex-col justify-between group" style="transform: rotate(${rot});">
+            <div class="washi-tape"></div>
+            <div>
+                <div class="w-full h-44 rounded-xl overflow-hidden mb-4 border border-borderWarm/60 bg-bgSoft">
+                    ${getIllustrationSVG(mem.illustration)}
+                </div>
+                <div class="flex items-center justify-between gap-2 mb-1.5">
+                    <span class="font-handwriting text-xl text-accent font-semibold">${escapeHTML(mem.date)}</span>
+                    <button onclick="deleteMemory('${mem.id}')" class="opacity-0 group-hover:opacity-100 text-xs text-textMuted hover:text-red-500 transition-opacity" title="Hapus kenangan">Hapus</button>
+                </div>
+                <h3 class="font-serif text-xl font-bold text-textMain mb-2">${escapeHTML(mem.title)}</h3>
+                <p class="text-sm text-textMuted leading-relaxed">${escapeHTML(mem.story)}</p>
+            </div>
+        </article>`;
+    }).join('');
+}
+
+function renderLetters() {
+    const grid = document.getElementById('letters-grid');
+    grid.innerHTML = appState.letters.map((letter, index) => `
+        <div onclick="openLetter('${letter.id}')" class="cursor-pointer group bg-bgCard border border-borderWarm hover:border-accent rounded-3xl p-6 shadow-sm hover:shadow-md transition-all relative overflow-hidden flex flex-col justify-between min-h-[185px]">
+            <!-- Dekorasi Garis Amplop -->
+            <div class="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-accent/40 via-accent to-accent/40"></div>
+            
+            <div class="flex items-start justify-between">
+                <div class="w-11 h-11 rounded-2xl bg-accentSoft text-accent flex items-center justify-center group-hover:scale-110 transition-transform">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                    </svg>
+                </div>
+                <span class="font-handwriting text-lg text-textMuted">Surat #0${index + 1}</span>
+            </div>
+
+            <div class="mt-5">
+                <h3 class="font-serif text-xl font-bold text-textMain group-hover:text-accent transition-colors">${escapeHTML(letter.title)}</h3>
+                <p class="text-xs text-textMuted mt-1.5 flex items-center gap-1">
+                    <span>Ketuk untuk membuka segel</span>
+                    <span class="group-hover:translate-x-1 transition-transform">&rarr;</span>
+                </p>
+            </div>
+        </div>
+    `).join('');
+}
+
+function renderBucketList() {
+    const listEl = document.getElementById('bucket-list');
+    const total = appState.bucketList.length;
+    const doneCount = appState.bucketList.filter(i => i.done).length;
+    document.getElementById('bucket-progress-text').textContent = `${doneCount}/${total} Tercapai`;
+
+    listEl.innerHTML = appState.bucketList.map(item => `
+        <li class="flex items-center justify-between gap-3 p-3 rounded-2xl border ${item.done ? 'bg-bgSoft/50 border-borderWarm/50' : 'bg-bgMain/60 border-borderWarm'} transition-all group">
+            <label class="flex items-center gap-3 cursor-pointer flex-grow select-none">
+                <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleBucket('${item.id}')" class="w-5 h-5 rounded-lg accent-[var(--accent)] cursor-pointer">
+                <span class="text-sm ${item.done ? 'line-through text-textMuted' : 'text-textMain font-medium'}">${escapeHTML(item.text)}</span>
+            </label>
+            <button onclick="deleteBucket('${item.id}')" class="opacity-0 group-hover:opacity-100 text-xs text-textMuted hover:text-red-500 px-2 py-1 transition-opacity" title="Hapus">&times;</button>
+        </li>
+    `).join('');
+}
+
+// =========================================================================
+// LIVE RELATIONSHIP COUNTER
+// =========================================================================
+function updateCounter() {
+    const start = new Date(appState.startDate);
+    const now = new Date();
+    
+    if (isNaN(start.getTime())) return;
+
+    let diffMs = now - start;
+    if (diffMs < 0) diffMs = 0;
+
+    // Hitung Tahun, Bulan, Hari secara kalender akurat
+    let years = now.getFullYear() - start.getFullYear();
+    let months = now.getMonth() - start.getMonth();
+    let days = now.getDate() - start.getDate();
+
+    if (days < 0) {
+        months--;
+        const prevMonth = new Date(now.getFullYear(), now.getMonth(), 0);
+        days += prevMonth.getDate();
+    }
+    if (months < 0) {
+        years--;
+        months += 12;
+    }
+    if (years < 0) {
+        years = 0; months = 0; days = 0;
+    }
+
+    const totalSeconds = Math.floor(diffMs / 1000);
+    const hours = Math.floor((totalSeconds % 86400) / 3600);
+    const minutes = Math.floor((totalSeconds % 3600) / 60);
+    const seconds = totalSeconds % 60;
+    const totalDays = Math.floor(totalSeconds / 86400);
+
+    document.getElementById('cnt-years').textContent = years;
+    document.getElementById('cnt-months').textContent = months;
+    document.getElementById('cnt-days').textContent = days;
+    document.getElementById('cnt-hours').textContent = String(hours).padStart(2, '0');
+    document.getElementById('cnt-minutes').textContent = String(minutes).padStart(2, '0');
+    document.getElementById('cnt-seconds').textContent = String(seconds).padStart(2, '0');
+    document.getElementById('total-days-badge').textContent = `Total ${totalDays.toLocaleString('id-ID')} hari penuh cerita bersama`;
+}
+
+// =========================================================================
+// INTERAKSI: KENANGAN, SURAT, BUCKET LIST, PENGATURAN
+// =========================================================================
+function handleAddMemory(e) {
+    e.preventDefault();
+    const title = document.getElementById('mem-title').value.trim();
+    const date = document.getElementById('mem-date').value.trim();
+    const illustration = document.getElementById('mem-illustration').value;
+    const story = document.getElementById('mem-story').value.trim();
+
+    if (!title || !story) return;
+
+    appState.memories.unshift({
+        id: 'm_' + Date.now(),
+        title,
+        date,
+        illustration,
+        story,
+        rotate: (Math.random() * 3 - 1.5).toFixed(1) + 'deg'
+    });
+
+    saveData();
+    renderMemories();
+    e.target.reset();
+    closeModal('modal-add-memory');
+    showToast('Kenangan baru berhasil ditambahkan 📸');
+}
+
+function deleteMemory(id) {
+    appState.memories = appState.memories.filter(m => m.id !== id);
+    saveData();
+    renderMemories();
+    showToast('Kenangan dihapus');
+}
+
+function openLetter(id) {
+    const letter = appState.letters.find(l => l.id === id);
+    if (!letter) return;
+    activeLetterId = id;
+    document.getElementById('read-letter-title').textContent = letter.title;
+    document.getElementById('read-letter-body').textContent = letter.body;
+    
+    document.getElementById('letter-view-mode').classList.remove('hidden');
+    document.getElementById('letter-edit-mode').classList.add('hidden');
+    openModal('modal-read-letter');
+}
+
+function enableEditLetter() {
+    const letter = appState.letters.find(l => l.id === activeLetterId);
+    if (!letter) return;
+    document.getElementById('edit-letter-title').value = letter.title;
+    document.getElementById('edit-letter-body').value = letter.body;
+    document.getElementById('letter-view-mode').classList.add('hidden');
+    document.getElementById('letter-edit-mode').classList.remove('hidden');
+}
+
+function cancelEditLetter() {
+    document.getElementById('letter-view-mode').classList.remove('hidden');
+    document.getElementById('letter-edit-mode').classList.add('hidden');
+}
+
+function saveEditedLetter() {
+    const letter = appState.letters.find(l => l.id === activeLetterId);
+    if (!letter) return;
+    const newTitle = document.getElementById('edit-letter-title').value.trim();
+    const newBody = document.getElementById('edit-letter-body').value.trim();
+    if (newTitle && newBody) {
+        letter.title = newTitle;
+        letter.body = newBody;
+        saveData();
+        renderLetters();
+        document.getElementById('read-letter-title').textContent = newTitle;
+        document.getElementById('read-letter-body').textContent = newBody;
+        cancelEditLetter();
+        showToast('Isi surat diperbarui 💌');
+    }
+}
+
+function handleAddLetter(e) {
+    e.preventDefault();
+    const title = document.getElementById('new-letter-title').value.trim();
+    const body = document.getElementById('new-letter-body').value.trim();
+    if (!title || !body) return;
+
+    appState.letters.push({
+        id: 'l_' + Date.now(),
+        title,
+        body
+    });
+    saveData();
+    renderLetters();
+    e.target.reset();
+    closeModal('modal-add-letter');
+    showToast('Amplop surat baru siap dibuka ✉️');
+}
+
+function handleAddBucket(e) {
+    e.preventDefault();
+    const input = document.getElementById('input-bucket');
+    const text = input.value.trim();
+    if (!text) return;
+
+    appState.bucketList.unshift({
+        id: 'b_' + Date.now(),
+        text,
+        done: false
+    });
+    saveData();
+    renderBucketList();
+    input.value = '';
+    showToast('Impian baru ditambahkan ✨');
+}
+
+function toggleBucket(id) {
+    const item = appState.bucketList.find(b => b.id === id);
+    if (item) {
+        item.done = !item.done;
+        saveData();
+        renderBucketList();
+        if (item.done) {
+            sendVirtualHug();
+            showToast('Yeay! Satu impian tercapai 🎉');
+        }
+    }
+}
+
+function deleteBucket(id) {
+    appState.bucketList = appState.bucketList.filter(b => b.id !== id);
+    saveData();
+    renderBucketList();
+}
+
+// =========================================================================
+// PENGATURAN & TEMA
+// =========================================================================
+let tempTheme = appState.theme;
+
+function previewTheme(themeName) {
+    tempTheme = themeName;
+    applyTheme(themeName);
+}
+
+function saveSettings(e) {
+    e.preventDefault();
+    appState.name1 = document.getElementById('set-name1').value.trim() || 'Aku';
+    appState.name2 = document.getElementById('set-name2').value.trim() || 'Kamu';
+    appState.startDate = document.getElementById('set-date').value;
+    appState.subtitle = document.getElementById('set-subtitle').value.trim();
+    appState.quote = document.getElementById('set-quote').value.trim();
+    appState.theme = tempTheme;
+
+    saveData();
+    renderHeaderAndHero();
+    updateCounter();
+    closeModal('modal-settings');
+    showToast('Ruang Kita telah diperbarui ✨');
+}
+
+function resetDefaultData() {
+    localStorage.removeItem(STORAGE_KEY);
+    appState = JSON.parse(JSON.stringify(defaultData));
+    tempTheme = appState.theme;
+    initAll();
+    closeModal('modal-settings');
+    showToast('Dikembalikan ke pengaturan awal');
+}
+
+// =========================================================================
+// KAPSUL HARIAN & PELUKAN VIRTUAL
+// =========================================================================
+const dailyNotes = [
+    '"Jangan lupa minum air putih dan istirahat sebentar ya hari ini. Kamu sudah melakukan yang terbaik."',
+    '"Kalau dunia terasa terlalu bising, ingat kamu selalu punya tempat pulang di pelukanku."',
+    '"Terima kasih sudah hadir dan membuat hari-hari biasa terasa jauh lebih berarti."',
+    '"Aku mungkin tidak selalu sempurna, tapi rasa sayangku ke kamu selalu utuh setiap hari."',
+    '"Semoga hal-hal baik selalu menemukanmu hari ini, sama seperti aku yang bersyukur menemukanmu."'
+];
+let noteIdx = 0;
+
+function nextDailyNote() {
+    noteIdx = (noteIdx + 1) % dailyNotes.length;
+    const el = document.getElementById('daily-note-text');
+    el.style.opacity = 0;
+    setTimeout(() => {
+        el.textContent = dailyNotes[noteIdx];
+        el.style.opacity = 1;
+    }, 180);
+}
+
+function sendVirtualHug() {
+    const container = document.getElementById('hearts-container');
+    const emojis = ['🤍', '🧡', '✨', '🤎', '🥰'];
+    
+    for (let i = 0; i < 14; i++) {
+        setTimeout(() => {
+            const heart = document.createElement('div');
+            heart.className = 'floating-heart text-2xl sm:text-3xl select-none';
+            heart.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+            heart.style.left = (10 + Math.random() * 80) + 'vw';
+            heart.style.animationDuration = (2.5 + Math.random() * 1.5) + 's';
+            container.appendChild(heart);
+            
+            setTimeout(() => heart.remove(), 4000);
+        }, i * 110);
+    }
+    showToast(`Pelukan hangat terkirim untuk ${appState.name2}! 🤗`);
+}
+
+// =========================================================================
+// PEMUTAR MUSIK SUASANA AMBIENT (WEB AUDIO API)
+// =========================================================================
+let audioCtx = null;
+let isPlayingMusic = false;
+let musicInterval = null;
+
+const lyricsList = [
+    '"Di antara riuh dunia, suaramu adalah rumah paling tenang..."',
+    '"Setiap detik bersamamu adalah melodi yang tak pernah bosan kuulang..."',
+    '"Biar waktu berjalan pelan, asal genggamanku tetap di tanganmu..."'
+];
+let lyricIndex = 0;
+
+function playWarmChord() {
+    if (!audioCtx) return;
+    // Akor mayor 7 hangat (Fmaj7 -> Cmaj7)
+    const chords = [
+        [174.61, 220.00, 261.63, 329.63], // Fmaj7
+        [130.81, 196.00, 246.94, 329.63]  // Cmaj7
+    ];
+    const chord = chords[lyricIndex % chords.length];
+    const now = audioCtx.currentTime;
+
+    chord.forEach((freq, idx) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now + idx * 0.15);
+
+        gain.gain.setValueAtTime(0.001, now + idx * 0.15);
+        gain.gain.exponentialRampToValueAtTime(0.035, now + idx * 0.15 + 0.8);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.15 + 3.8);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        osc.start(now + idx * 0.15);
+        osc.stop(now + idx * 0.15 + 4);
+    });
+
+    lyricIndex++;
+    document.getElementById('song-lyric').textContent = lyricsList[lyricIndex % lyricsList.length];
+}
+
+function toggleAmbientMusic() {
+    const btnPlay = document.getElementById('icon-play');
+    const btnPause = document.getElementById('icon-pause');
+    const eq = document.getElementById('audio-eq');
+    const status = document.getElementById('music-status');
+
+    if (!isPlayingMusic) {
+        if (!audioCtx) {
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === 'suspended') {
+            audioCtx.resume();
+        }
+        isPlayingMusic = true;
+        playWarmChord();
+        musicInterval = setInterval(playWarmChord, 4200);
+
+        btnPlay.classList.add('hidden');
+        btnPause.classList.remove('hidden');
+        eq.classList.add('eq-playing');
+        status.textContent = 'Sedang mengalun lembut...';
+    } else {
+        isPlayingMusic = false;
+        clearInterval(musicInterval);
+
+        btnPlay.classList.remove('hidden');
+        btnPause.classList.add('hidden');
+        eq.classList.remove('eq-playing');
+        status.textContent = 'Dijeda • Ketuk untuk lanjut';
+    }
+}
+
+// =========================================================================
+// MODAL & UTILITY HELPERS
+// =========================================================================
+function openModal(id) {
+    if (id === 'modal-settings') {
+        document.getElementById('set-name1').value = appState.name1;
+        document.getElementById('set-name2').value = appState.name2;
+        document.getElementById('set-date').value = appState.startDate;
+        document.getElementById('set-subtitle').value = appState.subtitle;
+        document.getElementById('set-quote').value = appState.quote;
+        tempTheme = appState.theme;
+        applyTheme(tempTheme);
+    }
+    const modal = document.getElementById(id);
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+}
+
+function closeModal(id) {
+    if (id === 'modal-settings') {
+        applyTheme(appState.theme);
+    }
+    const modal = document.getElementById(id);
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+}
+
+let toastTimer = null;
+function showToast(msg) {
+    const toast = document.getElementById('toast');
+    document.getElementById('toast-msg').textContent = msg;
+    toast.classList.remove('-translate-y-24', 'opacity-0');
+    toast.classList.add('translate-y-0', 'opacity-100');
+
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+        toast.classList.add('-translate-y-24', 'opacity-0');
+        toast.classList.remove('translate-y-0', 'opacity-100');
+    }, 2800);
+}
+
+function escapeHTML(str) {
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+}
+
+// Tutup modal jika klik di luar area kartu
+window.addEventListener('click', (e) => {
+    ['modal-settings', 'modal-add-memory', 'modal-read-letter', 'modal-add-letter'].forEach(id => {
+        const el = document.getElementById(id);
+        if (e.target === el) closeModal(id);
+    });
+});
+
+function initAll() {
+    applyTheme(appState.theme);
+    renderHeaderAndHero();
+    renderMemories();
+    renderLetters();
+    renderBucketList();
+    updateCounter();
+}
+
+// Inisialisasi saat halaman dimuat
+initAll();
+setInterval(updateCounter, 1000);

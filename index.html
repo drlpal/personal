@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ruang Kita — Tentang Kamu & Aku</title>
+    
+    <!-- Google Fonts: Playfair Display, Cormorant Garamond, Plus Jakarta Sans & Caveat (Tulisan Tangan) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="js/tailwind.config.js"></script>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="font-sans antialiased selection:bg-accent selection:text-white min-h-screen flex flex-col">
+
+    <!-- Container Hati Mengambang -->
+    <div id="hearts-container" aria-hidden="true"></div>
+
+    <!-- Toast Notification (Pengganti alert) -->
+    <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 transform -translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-bgCard border border-borderWarm text-textMain px-5 py-3 rounded-full shadow-lg flex items-center gap-2.5 text-sm font-medium">
+            <span id="toast-icon" class="text-accent">✨</span>
+            <span id="toast-msg">Tersimpan di ruang kita</span>
+        </div>
+    </div>
+
+    <!-- Header / Navigasi Minimalis -->
+    <header class="sticky top-0 z-40 backdrop-blur-md bg-bgMain/85 border-b border-borderWarm/70">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+            <a href="#" class="flex items-center gap-2 group">
+                <span class="w-8 h-8 rounded-full bg-accentSoft text-accent flex items-center justify-center transition-transform group-hover:scale-110">
+                    <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                </span>
+                <span class="font-serif font-semibold text-lg tracking-tight">Ruang Kita</span>
+            </a>
+
+            <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-textMuted">
+                <a href="#jejak" class="hover:text-accent transition-colors">Jejak Kenangan</a>
+                <a href="#surat" class="hover:text-accent transition-colors">Surat Rahasia</a>
+                <a href="#impian" class="hover:text-accent transition-colors">Impian Berdua</a>
+                <a href="#kapsul" class="hover:text-accent transition-colors">Kapsul Harian</a>
+            </nav>
+
+            <div class="flex items-center gap-2">
+                <!-- Tombol Pelukan Virtual Cepat di Header -->
+                <button onclick="sendVirtualHug()" class="px-3.5 py-2 rounded-full bg-accentSoft text-accent hover:bg-accent hover:text-white transition-all text-xs sm:text-sm font-semibold flex items-center gap-1.5 shadow-sm active:scale-95" title="Kirim Pelukan Virtual">
+                    <span>🤗</span>
+                    <span class="hidden sm:inline">Peluk Virtual</span>
+                </button>
+
+                <!-- Tombol Kustomisasi / Pengaturan Cepat -->
+                <button onclick="openModal('modal-settings')" class="p-2.5 rounded-full bg-bgCard border border-borderWarm text-textMain hover:border-accent transition-colors shadow-sm" title="Sesuaikan Ruang Kita" aria-label="Pengaturan">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-grow">
+        <!-- 1. HERO SECTION & LIVE RELATIONSHIP COUNTER -->
+        <section class="pt-12 pb-16 sm:pt-20 sm:pb-24 px-4 sm:px-6 relative overflow-hidden">
+            <div class="max-w-4xl mx-auto text-center">
+                <!-- Badge Tanggal Jadian (Klik untuk Edit) -->
+                <button onclick="openModal('modal-settings')" class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-bgCard border border-borderWarm text-xs sm:text-sm text-textMuted hover:border-accent transition-all mb-6 shadow-sm group">
+                    <span class="w-2 h-2 rounded-full bg-accent animate-pulse"></span>
+                    <span>Sejak <strong id="display-start-date" class="text-textMain font-semibold">14 Februari 2024</strong></span>
+                    <svg class="w-3.5 h-3.5 opacity-60 group-hover:opacity-100 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+                </button>
+
+                <!-- Judul Puitis & Nama Pasangan Editable -->
+                <p class="font-editorial italic text-xl sm:text-2xl text-accent mb-2" id="display-subtitle">Ruang Kecil Tempat Cerita Kita Tumbuh</p>
+                
+                <h1 class="font-serif text-4xl sm:text-6xl md:text-7xl font-bold tracking-tight text-textMain mb-5 leading-tight">
+                    <span id="display-name-1" class="cursor-pointer hover:text-accent transition-colors" onclick="openModal('modal-settings')" title="Klik untuk ubah nama">Arka</span>
+                    <span class="font-editorial italic font-normal text-accent mx-2 sm:mx-3">&amp;</span>
+                    <span id="display-name-2" class="cursor-pointer hover:text-accent transition-colors" onclick="openModal('modal-settings')" title="Klik untuk ubah nama">Nadia</span>
+                </h1>
+
+                <p id="display-quote" class="max-w-xl mx-auto text-textMuted text-sm sm:text-base leading-relaxed mb-10">
+                    "Dari ribuan kebetulan di dunia ini, bertemu dan berjalan beriringan denganmu adalah hal paling hangat yang pernah terjadi."
+                </p>
+
+                <!-- Live Relationship Counter -->
+                <div class="bg-bgCard border border-borderWarm rounded-3xl p-5 sm:p-8 shadow-sm max-w-3xl mx-auto relative">
+                    <div class="text-xs uppercase tracking-widest text-textMuted font-semibold mb-4">Waktu Yang Telah Kita Rajut Bersama</div>
+                    
+                    <div class="grid grid-cols-3 sm:grid-cols-6 gap-2.5 sm:gap-4" id="relationship-counter">
+                        <div class="bg-bgSoft/70 rounded-2xl p-3 sm:p-4 border border-borderWarm/50">
+                            <div id="cnt-years" class="font-serif text-2xl sm:text-3xl font-bold text-textMain">0</div>
+                            <div class="text-[11px] sm:text-xs text-textMuted mt-1">Tahun</div>
+                        </div>
+                        <div class="bg-bgSoft/70 rounded-2xl p-3 sm:p-4 border border-borderWarm/50">
+                            <div id="cnt-months" class="font-serif text-2xl sm:text-3xl font-bold text-textMain">0</div>
+                            <div class="text-[11px] sm:text-xs text-textMuted mt-1">Bulan</div>
+                        </div>
+                        <div class="bg-bgSoft/70 rounded-2xl p-3 sm:p-4 border border-borderWarm/50">
+                            <div id="cnt-days" class="font-serif text-2xl sm:text-3xl font-bold text-textMain">0</div>
+                            <div class="text-[11px] sm:text-xs text-textMuted mt-1">Hari</div>
+                        </div>
+                        <div class="bg-bgSoft/70 rounded-2xl p-3 sm:p-4 border border-borderWarm/50">
+                            <div id="cnt-hours" class="font-serif text-2xl sm:text-3xl font-bold text-accent">00</div>
+                            <div class="text-[11px] sm:text-xs text-textMuted mt-1">Jam</div>
+                        </div>
+                        <div class="bg-bgSoft/70 rounded-2xl p-3 sm:p-4 border border-borderWarm/50">
+                            <div id="cnt-minutes" class="font-serif text-2xl sm:text-3xl font-bold text-accent">00</div>
+                            <div class="text-[11px] sm:text-xs text-textMuted mt-1">Menit</div>
+                        </div>
+                        <div class="bg-bgSoft/70 rounded-2xl p-3 sm:p-4 border border-borderWarm/50">
+                            <div id="cnt-seconds" class="font-serif text-2xl sm:text-3xl font-bold text-accent">00</div>
+                            <div class="text-[11px] sm:text-xs text-textMuted mt-1">Detik</div>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 pt-3 border-t border-borderWarm/60 flex flex-wrap items-center justify-between gap-2 text-xs text-textMuted">
+                        <span id="total-days-badge">Total 0 hari penuh cerita</span>
+                        <button onclick="openModal('modal-settings')" class="text-accent hover:underline font-medium">Ubah Nama &amp; Tanggal &rarr;</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. JEJAK KENANGAN (INTERACTIVE TIMELINE / SCRAPBOOK) -->
+        <section id="jejak" class="py-16 px-4 sm:px-6 border-t border-borderWarm/60 bg-bgSoft/35">
+            <div class="max-w-5xl mx-auto">
+                <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12">
+                    <div>
+                        <span class="font-handwriting text-2xl text-accent block">Lembar demi lembar</span>
+                        <h2 class="font-serif text-3xl sm:text-4xl font-bold text-textMain">Jejak Kenangan Kita</h2>
+                        <p class="text-textMuted text-sm mt-1.5 max-w-lg">Potongan momen sederhana yang selalu ingin kita simpan rapat-rapat.</p>
+                    </div>
+                    <button onclick="openModal('modal-add-memory')" class="self-start sm:self-auto px-5 py-2.5 rounded-full bg-accent hover:bg-accentHover text-white text-sm font-medium shadow-sm transition-all flex items-center gap-2 active:scale-95">
+                        <span>+ Tambah Kenangan Baru</span>
+                    </button>
+                </div>
+
+                <!-- Grid Kartu Polaroid -->
+                <div id="memories-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 pt-2">
+                    <!-- Diisi via JavaScript -->
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. SURAT CINTA & AMPLOP RAHASIA (INTERACTIVE LOVE LETTERS) -->
+        <section id="surat" class="py-16 sm:py-20 px-4 sm:px-6 border-t border-borderWarm/60">
+            <div class="max-w-5xl mx-auto">
+                <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12">
+                    <div>
+                        <span class="font-handwriting text-2xl text-accent block">Buka saat kamu membutuhkannya</span>
+                        <h2 class="font-serif text-3xl sm:text-4xl font-bold text-textMain">Amplop Surat Rahasia</h2>
+                        <p class="text-textMuted text-sm mt-1.5 max-w-lg">Ketuk salah satu amplop di bawah ini untuk membaca pesan kecil yang kutulis khusus untukmu.</p>
+                    </div>
+                    <button onclick="openModal('modal-add-letter')" class="self-start sm:self-auto px-5 py-2.5 rounded-full bg-bgCard border border-borderWarm hover:border-accent text-textMain text-sm font-medium shadow-sm transition-all flex items-center gap-2 active:scale-95">
+                        <span>✉️ + Tulis Surat Baru</span>
+                    </button>
+                </div>
+
+                <!-- Grid Amplop -->
+                <div id="letters-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- Diisi via JavaScript -->
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. BUCKET LIST BERDUA & 5. KAPSUL HARIAN + PEMUTAR MUSIK -->
+        <section id="impian" class="py-16 sm:py-20 px-4 sm:px-6 border-t border-borderWarm/60 bg-bgSoft/35">
+            <div class="max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                
+                <!-- Kolom Kiri (7 Kolom): Bucket List Berdua -->
+                <div class="lg:col-span-7 bg-bgCard border border-borderWarm rounded-3xl p-6 sm:p-8 shadow-sm">
+                    <div class="flex items-center justify-between mb-6">
+                        <div>
+                            <span class="font-handwriting text-2xl text-accent block">Daftar Rencana Kecil</span>
+                            <h2 class="font-serif text-2xl sm:text-3xl font-bold text-textMain">Bucket List Berdua</h2>
+                        </div>
+                        <div class="text-right">
+                            <span id="bucket-progress-text" class="text-xs font-semibold px-3 py-1 rounded-full bg-accentSoft text-accent">0/0 Tercapai</span>
+                        </div>
+                    </div>
+
+                    <!-- Form Tambah Wishlist -->
+                    <form id="form-bucket" onsubmit="handleAddBucket(event)" class="flex gap-2 mb-6">
+                        <input type="text" id="input-bucket" required placeholder="Tambah impian baru (misal: Piknik sore di taman)..." class="flex-grow px-4 py-2.5 rounded-2xl bg-bgMain border border-borderWarm text-sm text-textMain placeholder:text-textMuted/70 focus:outline-none focus:border-accent">
+                        <button type="submit" class="px-4 py-2.5 rounded-2xl bg-accent hover:bg-accentHover text-white text-sm font-medium transition-colors shrink-0">
+                            Tambah
+                        </button>
+                    </form>
+
+                    <!-- Daftar Checklist -->
+                    <ul id="bucket-list" class="space-y-2.5 max-h-[380px] overflow-y-auto pr-1">
+                        <!-- Diisi via JavaScript -->
+                    </ul>
+                </div>
+
+                <!-- Kolom Kanan (5 Kolom): Kapsul Pesan Harian & Pemutar Suasana -->
+                <div id="kapsul" class="lg:col-span-5 space-y-6">
+                    
+                    <!-- Kartu Kapsul Pesan Harian -->
+                    <div class="bg-bgCard border border-borderWarm rounded-3xl p-6 sm:p-7 shadow-sm relative overflow-hidden">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs font-semibold uppercase tracking-wider text-accent flex items-center gap-1.5">
+                                <span>💌</span> Kapsul Pesan Hari Ini
+                            </span>
+                            <button onclick="nextDailyNote()" class="text-xs text-textMuted hover:text-accent underline">Acak pesan lain</button>
+                        </div>
+                        <blockquote id="daily-note-text" class="font-editorial italic text-xl sm:text-2xl text-textMain leading-relaxed my-4">
+                            "Jangan lupa minum air putih dan istirahat sebentar ya hari ini. Kamu sudah melakukan yang terbaik."
+                        </blockquote>
+                        <div class="flex items-center justify-between pt-3 border-t border-borderWarm/60">
+                            <span class="text-xs text-textMuted">Untuk kamu, selalu.</span>
+                            <button onclick="sendVirtualHug()" class="px-4 py-2 rounded-full bg-accent hover:bg-accentHover text-white text-xs font-semibold shadow-sm transition-all flex items-center gap-1.5 active:scale-95">
+                                <span>🤍 Kirim Pelukan Virtual</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Pemutar Musik Suasana Ambient (Web Audio API) -->
+                    <div class="bg-bgCard border border-borderWarm rounded-3xl p-6 shadow-sm">
+                        <div class="flex items-center justify-between gap-4">
+                            <div class="flex items-center gap-3.5">
+                                <!-- Vinyl / Icon -->
+                                <div id="vinyl-disc" class="w-12 h-12 rounded-2xl bg-accentSoft text-accent flex items-center justify-center shrink-0 border border-borderWarm">
+                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"/>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <div class="flex items-center gap-2">
+                                        <h3 class="font-serif font-semibold text-base text-textMain">Melodi Malam Kita</h3>
+                                        <!-- Equalizer -->
+                                        <div id="audio-eq" class="flex items-end gap-0.5 h-4">
+                                            <span class="w-1 bg-accent rounded-full h-1.5 bar-1"></span>
+                                            <span class="w-1 bg-accent rounded-full h-2.5 bar-2"></span>
+                                            <span class="w-1 bg-accent rounded-full h-1.5 bar-3"></span>
+                                            <span class="w-1 bg-accent rounded-full h-2 bar-4"></span>
+                                        </div>
+                                    </div>
+                                    <p id="music-status" class="text-xs text-textMuted mt-0.5">Nada piano hangat • Ketuk putar</p>
+                                </div>
+                            </div>
+
+                            <button id="btn-toggle-music" onclick="toggleAmbientMusic()" class="w-11 h-11 rounded-full bg-accent hover:bg-accentHover text-white flex items-center justify-center shadow-sm transition-transform active:scale-95 shrink-0" aria-label="Putar atau Jeda Musik">
+                                <svg id="icon-play" class="w-5 h-5 ml-0.5 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                                <svg id="icon-pause" class="w-5 h-5 fill-current hidden" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+                            </button>
+                        </div>
+
+                        <!-- Lirik / Kutipan Lagu Singkat -->
+                        <div class="mt-4 p-3 rounded-2xl bg-bgSoft/70 border border-borderWarm/50 text-center">
+                            <p id="song-lyric" class="font-editorial italic text-base text-textMuted">
+                                "Di antara riuh dunia, suaramu adalah rumah paling tenang..."
+                            </p>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="py-10 px-4 border-t border-borderWarm/70 text-center text-xs sm:text-sm text-textMuted bg-bgMain">
+        <p class="font-editorial italic text-lg text-textMain mb-1">Dibuat dengan sepenuh hati untuk <span id="footer-names">Arka &amp; Nadia</span></p>
+        <p>Semua cerita, foto, dan perubahan tersimpan otomatis di perambanmu.</p>
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- MODALS INTERAKTIF                                                     -->
+    <!-- ===================================================================== -->
+
+    <!-- 1. Modal Pengaturan & Kustomisasi Ruang Kita -->
+    <div id="modal-settings" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+        <div class="bg-bgCard border border-borderWarm rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl relative max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between mb-5">
+                <h3 class="font-serif text-2xl font-bold text-textMain">Sesuaikan Ruang Kita</h3>
+                <button onclick="closeModal('modal-settings')" class="p-2 rounded-full hover:bg-bgSoft text-textMuted">&times;</button>
+            </div>
+
+            <form onsubmit="saveSettings(event)" class="space-y-4">
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-textMuted mb-1">Nama Kamu</label>
+                        <input type="text" id="set-name1" required class="w-full px-3.5 py-2.5 rounded-xl bg-bgMain border border-borderWarm text-sm text-textMain focus:outline-none focus:border-accent">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-textMuted mb-1">Nama Pasangan</label>
+                        <input type="text" id="set-name2" required class="w-full px-3.5 py-2.5 rounded-xl bg-bgMain border border-borderWarm text-sm text-textMain focus:outline-none focus:border-accent">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-textMuted mb-1">Tanggal Mulai Bersama (Jadian)</label>
+                    <input type="datetime-local" id="set-date" required class="w-full px-3.5 py-2.5 rounded-xl bg-bgMain border border-borderWarm text-sm text-textMain focus:outline-none focus:border-accent">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-textMuted mb-1">Subjudul Puitis</label>
+                    <input type="text" id="set-subtitle" class="w-full px-3.5 py-2.5 rounded-xl bg-bgMain border border-borderWarm text-sm text-textMain focus:outline-none focus:border-accent">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-textMuted mb-1">Kutipan Pembuka</label>
+                    <textarea id="set-quote" rows="2" class="w-full px-3.5 py-2.5 rounded-xl bg-bgMain border border-borderWarm text-sm text-textMain focus:outline-none focus:border-accent"></textarea>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-textMuted mb-2">Suasana Warna Tema</label>
+                    <div class="grid grid-cols-3 gap-2.5">
+                        <button type="button" onclick="previewTheme('terracotta')" class="theme-btn p-2.5 rounded-xl border border-borderWarm text-left flex flex-col gap-1.5 hover:border-accent transition-all" data-theme-choice="terracotta">
+                            <div class="flex gap-1">
+                                <span class="w-4 h-4 rounded-full bg-[#FAF6F0] border border-gray-300"></span>
+                                <span class="w-4 h-4 rounded-full bg-[#C86D51]"></span>
+                            </div>
+                            <span class="text-xs font-medium">Terracotta</span>
+                        </button>
+                        <button type="button" onclick="previewTheme('sage')" class="theme-btn p-2.5 rounded-xl border border-borderWarm text-left flex flex-col gap-1.5 hover:border-accent transition-all" data-theme-choice="sage">
+                            <div class="flex gap-1">
+                                <span class="w-4 h-4 rounded-full bg-[#F6F8F5] border border-gray-300"></span>
+                                <span class="w-4 h-4 rounded-full bg-[#688B72]"></span>
+                            </div>
+                            <span class="text-xs font-medium">Sage Cream</span>
+                        </button>
+                        <button type="button" onclick="previewTheme('midnight')" class="theme-btn p-2.5 rounded-xl border border-borderWarm text-left flex flex-col gap-1.5 hover:border-accent transition-all" data-theme-choice="midnight">
+                            <div class="flex gap-1">
+                                <span class="w-4 h-4 rounded-full bg-[#141622] border border-gray-600"></span>
+                                <span class="w-4 h-4 rounded-full bg-[#E2A86B]"></span>
+                            </div>
+                            <span class="text-xs font-medium">Midnight</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="pt-3 flex items-center justify-between gap-3">
+                    <button type="button" onclick="resetDefaultData()" class="text-xs text-textMuted hover:text-red-500 underline">Reset ke Awal</button>
+                    <button type="submit" class="px-6 py-2.5 rounded-full bg-accent hover:bg-accentHover text-white text-sm font-semibold shadow-sm">Simpan Perubahan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 2. Modal Tambah Kenangan Baru -->
+    <div id="modal-add-memory" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+        <div class="bg-bgCard border border-borderWarm rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl relative">
+            <div class="flex items-center justify-between mb-5">
+                <h3 class="font-serif text-2xl font-bold text-textMain">Abadikan Kenangan</h3>
+                <button onclick="closeModal('modal-add-memory')" class="p-2 rounded-full hover:bg-bgSoft text-textMuted">&times;</button>
+            </div>
+
+            <form onsubmit="handleAddMemory(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-textMuted mb-1">Judul Momen</label>
+                    <input type="text" id="mem-title" required placeholder="Misal: Hujan Sore di Kedai Kopi" class="w-full px-3.5 py-2.5 rounded-xl bg-bgMain border border-borderWarm text-sm text-textMain focus:outline-none focus:border-accent">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-textMuted mb-1">Tanggal / Waktu</label>
+                    <input type="text" id="mem-date" required placeholder="Misal: 12 Mei 2024" class="w-full px-3.5 py-2.5 rounded-xl bg-bgMain border border-borderWarm text-sm text-textMain focus:outline-none focus:border-accent">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-textMuted mb-1">Pilih Suasana Ilustrasi</label>
+                    <select id="mem-illustration" class="w-full px-3.5 py-2.5 rounded-xl bg-bgMain border border-borderWarm text-sm text-textMain focus:outline-none focus:border-accent">
+                        <option value="coffee">☕ Kencan Kopi &amp; Obrolan Hangat</option>
+                        <option value="sunset">🌅 Senja &amp; Perjalanan Berdua</option>
+                        <option value="stars">✨ Malam Bintang &amp; Cerita Panjang</option>
+                        <option value="flowers">🌷 Bunga &amp; Kejutan Kecil</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-textMuted mb-1">Cerita Singkat</label>
+                    <textarea id="mem-story" rows="3" required placeholder="Ceritakan apa yang membuat hari itu begitu spesial..." class="w-full px-3.5 py-2.5 rounded-xl bg-bgMain border border-borderWarm text-sm text-textMain focus:outline-none focus:border-accent"></textarea>
+                </div>
+                <div class="pt-2 flex justify-end gap-2">
+                    <button type="button" onclick="closeModal('modal-add-memory')" class="px-4 py-2 rounded-full text-sm text-textMuted hover:bg-bgSoft">Batal</button>
+                    <button type="submit" class="px-6 py-2.5 rounded-full bg-accent hover:bg-accentHover text-white text-sm font-semibold">Simpan ke Scrapbook</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 3. Modal Baca & Edit Surat Cinta -->
+    <div id="modal-read-letter" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/55 backdrop-blur-sm p-4">
+        <div class="bg-bgCard border border-borderWarm rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl relative">
+            <div class="flex items-center justify-between mb-4">
+                <span id="read-letter-tag" class="text-xs font-semibold uppercase tracking-wider px-3 py-1 rounded-full bg-accentSoft text-accent">Surat Rahasia</span>
+                <button onclick="closeModal('modal-read-letter')" class="w-8 h-8 rounded-full hover:bg-bgSoft flex items-center justify-center text-textMuted text-lg">&times;</button>
+            </div>
+
+            <h3 id="read-letter-title" class="font-serif text-2xl sm:text-3xl font-bold text-textMain mb-4">Buka saat kamu rindu</h3>
+
+            <!-- Mode Baca -->
+            <div id="letter-view-mode">
+                <div class="letter-paper p-4 sm:p-5 rounded-2xl bg-bgMain/60 border border-borderWarm/70 font-editorial text-xl text-textMain min-h-[180px] whitespace-pre-line" id="read-letter-body"></div>
+                <div class="mt-5 flex items-center justify-between">
+                    <button onclick="enableEditLetter()" class="text-xs font-semibold text-accent hover:underline flex items-center gap-1">
+                        ✏️ Edit isi surat ini
+                    </button>
+                    <button onclick="closeModal('modal-read-letter')" class="px-5 py-2 rounded-full bg-accent text-white text-xs font-semibold">Lipat Kembali Surat</button>
+                </div>
+            </div>
+
+            <!-- Mode Edit Surat -->
+            <div id="letter-edit-mode" class="hidden space-y-3">
+                <input type="text" id="edit-letter-title" class="w-full px-3.5 py-2 rounded-xl bg-bgMain border border-borderWarm text-sm font-semibold text-textMain">
+                <textarea id="edit-letter-body" rows="6" class="w-full px-3.5 py-2.5 rounded-xl bg-bgMain border border-borderWarm text-sm text-textMain"></textarea>
+                <div class="flex justify-end gap-2">
+                    <button onclick="cancelEditLetter()" class="px-4 py-2 rounded-full text-xs text-textMuted">Batal</button>
+                    <button onclick="saveEditedLetter()" class="px-5 py-2 rounded-full bg-accent text-white text-xs font-semibold">Simpan Surat</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. Modal Tambah Surat Baru -->
+    <div id="modal-add-letter" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+        <div class="bg-bgCard border border-borderWarm rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl relative">
+            <div class="flex items-center justify-between mb-5">
+                <h3 class="font-serif text-2xl font-bold text-textMain">Tulis Amplop Baru</h3>
+                <button onclick="closeModal('modal-add-letter')" class="p-2 rounded-full hover:bg-bgSoft text-textMuted">&times;</button>
+            </div>
+            <form onsubmit="handleAddLetter(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-textMuted mb-1">Label Amplop</label>
+                    <input type="text" id="new-letter-title" required placeholder="Misal: Buka saat kamu butuh semangat" class="w-full px-3.5 py-2.5 rounded-xl bg-bgMain border border-borderWarm text-sm text-textMain">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-textMuted mb-1">Isi Pesan Hangat</label>
+                    <textarea id="new-letter-body" rows="5" required placeholder="Tuliskan pesan tulus dari hatimu..." class="w-full px-3.5 py-2.5 rounded-xl bg-bgMain border border-borderWarm text-sm text-textMain"></textarea>
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeModal('modal-add-letter')" class="px-4 py-2 rounded-full text-sm text-textMuted">Batal</button>
+                    <button type="submit" class="px-6 py-2.5 rounded-full bg-accent text-white text-sm font-semibold">Segel Amplop</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/app.js"></script>
+</body>
+</html>
