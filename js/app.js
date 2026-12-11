@@ -769,8 +769,6 @@ function initAll() {
     renderBucketList();
     renderDailyNote();
     renderCustomNotes();
-    const sn = document.getElementById('splash-names');
-    if (sn) sn.textContent = `${appState.name1} & ${appState.name2}`;
     updateCounter();
 }
 

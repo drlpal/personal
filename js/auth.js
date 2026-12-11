@@ -18,6 +18,8 @@ function updateAuthUI() {
     // Tombol Keluar hanya muncul setelah login
     const btn = document.getElementById('btn-auth');
     if (btn) btn.classList.toggle('hidden', !(supabaseReady && isAdmin));
+    const lbl = document.getElementById('btn-auth-label');
+    if (lbl) lbl.textContent = 'Keluar';
 }
 
 function requireLogin() { logout(); }
@@ -39,8 +41,9 @@ async function handleLogin(e) {
         errEl.classList.remove('hidden');
         return;
     }
+    isAdmin = true;
+    updateAuthUI();
     document.getElementById('login-password').value = '';
-    // onAuthStateChange memuat data; di sini langsung masuk + mulai musik
     await pullRemote();
     enterSite();
 }
@@ -96,13 +99,28 @@ async function hydratePhotos() {
     imgs.forEach(i => { if (map[i.dataset.photoPath]) i.src = map[i.dataset.photoPath]; });
 }
 
+// Nama di layar pembuka hanya ditampilkan setelah data asli dimuat (tidak menampilkan data contoh)
+function setSplashNames() {
+    const sn = document.getElementById('splash-names');
+    if (sn) sn.textContent = `${appState.name1} & ${appState.name2}`;
+}
+
 async function pullRemote() {
     const { data, error } = await sb.from('ruang_kita').select('data').eq('id', SB_ROW_ID).maybeSingle();
-    if (error) { console.error('Gagal memuat dari Supabase:', error); return; }
+    if (error) {
+        console.error('Gagal memuat dari Supabase:', error);
+        showToast('Gagal memuat data dari server ⚠️');
+        return;
+    }
     if (data && data.data) {
         appState = { ...defaultData, ...data.data };
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch (e) {}
         initAll();
+        setSplashNames();
+    } else if (isAdmin && localStorage.getItem(STORAGE_KEY)) {
+        // Jika server masih kosong tapi browser punya data lokal, simpan ke server
+        await pushRemote();
+        setSplashNames();
     }
 }
 
@@ -113,7 +131,7 @@ function showSplashState(state) {
 
 async function initAuth() {
     updateAuthUI();
-    if (!supabaseReady) { showSplashState('enter'); return; } // mode lokal
+    if (!supabaseReady) { setSplashNames(); showSplashState('enter'); return; } // mode lokal
     const { data } = await sb.auth.getSession();
     isAdmin = !!data.session;
     updateAuthUI();
