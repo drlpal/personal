@@ -52,6 +52,11 @@
                     <span class="hidden sm:inline">Peluk Virtual</span>
                 </button>
 
+                <!-- Tombol Masuk / Keluar -->
+                <button id="btn-auth" onclick="onAuthButton()" class="hidden px-3.5 py-2 rounded-full bg-bgCard border border-borderWarm text-textMain hover:border-accent transition-colors text-xs sm:text-sm font-semibold shadow-sm">
+                    <span id="btn-auth-label">Masuk</span>
+                </button>
+
                 <!-- Tombol Kustomisasi / Pengaturan Cepat -->
                 <button onclick="openModal('modal-settings')" class="p-2.5 rounded-full bg-bgCard border border-borderWarm text-textMain hover:border-accent transition-colors shadow-sm" title="Sesuaikan Ruang Kita" aria-label="Pengaturan">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -438,6 +443,25 @@
         </div>
     </div>
 
+    <!-- MODAL LOGIN -->
+    <div id="modal-login" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+        <div class="bg-bgCard rounded-3xl p-6 w-full max-w-sm border border-borderWarm shadow-xl">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="font-serif text-xl text-textMain">Masuk</h3>
+                <button onclick="closeModal('modal-login')" class="p-2 rounded-full hover:bg-bgSoft text-textMuted">&times;</button>
+            </div>
+            <form onsubmit="handleLogin(event)" class="space-y-3">
+                <input id="login-email" type="email" required autocomplete="email" placeholder="Email" class="w-full px-3.5 py-2.5 rounded-xl bg-bgMain border border-borderWarm text-sm text-textMain">
+                <input id="login-password" type="password" required autocomplete="current-password" placeholder="Password" class="w-full px-3.5 py-2.5 rounded-xl bg-bgMain border border-borderWarm text-sm text-textMain">
+                <p id="login-error" class="hidden text-xs text-red-500"></p>
+                <button id="login-submit" type="submit" class="w-full px-6 py-2.5 rounded-full bg-accent text-white text-sm font-semibold disabled:opacity-60">Masuk</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/config.js"></script>
     <script src="js/app.js"></script>
+    <script src="js/auth.js"></script>
 </body>
 </html>

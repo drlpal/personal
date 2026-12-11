@@ -116,3 +116,15 @@ body {
     background-image: repeating-linear-gradient(transparent, transparent 31px, var(--border-warm) 32px);
     line-height: 32px;
 }
+
+/* Kontrol edit disembunyikan untuk pengunjung (sebelum login) */
+body:not(.is-admin) button[onclick^="deleteMemory"],
+body:not(.is-admin) button[onclick^="deleteBucket"],
+body:not(.is-admin) button[onclick^="enableEditLetter"],
+body:not(.is-admin) button[onclick^="resetDefaultData"],
+body:not(.is-admin) #form-bucket {
+    display: none !important;
+}
+body:not(.is-admin) input[onchange^="toggleBucket"] {
+    pointer-events: none;
+}

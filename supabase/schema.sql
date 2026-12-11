@@ -1,0 +1,20 @@
+-- Jalankan di Supabase Dashboard → SQL Editor
+create table if not exists public.ruang_kita (
+  id int primary key,
+  data jsonb not null,
+  updated_at timestamptz not null default now()
+);
+
+alter table public.ruang_kita enable row level security;
+
+-- Semua orang boleh melihat
+create policy "public read" on public.ruang_kita
+  for select using (true);
+
+-- Hanya user yang login boleh menambah / mengubah / menghapus
+create policy "auth insert" on public.ruang_kita
+  for insert to authenticated with check (true);
+create policy "auth update" on public.ruang_kita
+  for update to authenticated using (true) with check (true);
+create policy "auth delete" on public.ruang_kita
+  for delete to authenticated using (true);

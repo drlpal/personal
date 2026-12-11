@@ -78,11 +78,13 @@ function loadData() {
 }
 
 function saveData() {
+    if (typeof canEdit === 'function' && !canEdit()) return;
     try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
     } catch (e) {
         console.error('Gagal menyimpan data:', e);
     }
+    if (typeof pushRemote === 'function') pushRemote();
 }
 
 // =========================================================================
@@ -444,8 +446,10 @@ function saveSettings(e) {
 }
 
 function resetDefaultData() {
+    if (!canEdit()) return requireLogin();
     localStorage.removeItem(STORAGE_KEY);
     appState = JSON.parse(JSON.stringify(defaultData));
+    saveData();
     tempTheme = appState.theme;
     initAll();
     closeModal('modal-settings');
@@ -574,6 +578,7 @@ function toggleAmbientMusic() {
 // MODAL & UTILITY HELPERS
 // =========================================================================
 function openModal(id) {
+    if (PROTECTED_MODALS.includes(id) && !canEdit()) { id = 'modal-login'; showToast('Masuk dulu untuk menyesuaikan Ruang Kita 🔒'); }
     if (id === 'modal-settings') {
         document.getElementById('set-name1').value = appState.name1;
         document.getElementById('set-name2').value = appState.name2;
@@ -619,7 +624,7 @@ function escapeHTML(str) {
 
 // Tutup modal jika klik di luar area kartu
 window.addEventListener('click', (e) => {
-    ['modal-settings', 'modal-add-memory', 'modal-read-letter', 'modal-add-letter'].forEach(id => {
+    ['modal-settings', 'modal-add-memory', 'modal-read-letter', 'modal-add-letter', 'modal-login'].forEach(id => {
         const el = document.getElementById(id);
         if (e.target === el) closeModal(id);
     });
