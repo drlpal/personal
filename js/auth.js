@@ -15,20 +15,13 @@ function canEdit() { return isAdmin; }
 
 function updateAuthUI() {
     document.body.classList.toggle('is-admin', isAdmin);
+    // Tombol Keluar hanya muncul setelah login
     const btn = document.getElementById('btn-auth');
-    if (!btn) return;
-    btn.classList.toggle('hidden', !supabaseReady);
-    document.getElementById('btn-auth-label').textContent = isAdmin ? 'Keluar' : 'Masuk';
+    if (btn) btn.classList.toggle('hidden', !(supabaseReady && isAdmin));
 }
 
-function requireLogin() {
-    showToast('Masuk dulu untuk menyesuaikan Ruang Kita 🔒');
-    openModal('modal-login');
-}
-
-function onAuthButton() {
-    if (isAdmin) logout(); else openModal('modal-login');
-}
+function requireLogin() { logout(); }
+function onAuthButton() { logout(); }
 
 async function handleLogin(e) {
     e.preventDefault();
@@ -47,13 +40,15 @@ async function handleLogin(e) {
         return;
     }
     document.getElementById('login-password').value = '';
-    closeModal('modal-login');
-    showToast('Selamat datang kembali 💛');
+    // onAuthStateChange memuat data; di sini langsung masuk + mulai musik
+    await pullRemote();
+    enterSite();
 }
 
 async function logout() {
+    try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
     await sb.auth.signOut();
-    showToast('Kamu sudah keluar');
+    location.reload();
 }
 
 async function pushRemote() {
@@ -69,19 +64,36 @@ async function pushRemote() {
 
 const PHOTO_BUCKET = 'memories';
 
+// Bucket privat: yang disimpan di data adalah path file; URL bertanda tangan dibuat saat menampilkan.
 async function uploadPhoto(blob) {
     const path = `${Date.now()}_${Math.random().toString(36).slice(2, 8)}.jpg`;
     const { error } = await sb.storage.from(PHOTO_BUCKET).upload(path, blob, { contentType: 'image/jpeg' });
     if (error) throw error;
-    return sb.storage.from(PHOTO_BUCKET).getPublicUrl(path).data.publicUrl;
+    return path;
 }
 
-async function removePhoto(url) {
-    if (!supabaseReady || !isAdmin) return;
+// Mendukung data lama yang menyimpan URL publik penuh
+function photoPath(ref) {
     const marker = `/${PHOTO_BUCKET}/`;
-    const i = url.indexOf(marker);
-    if (i === -1) return;
-    await sb.storage.from(PHOTO_BUCKET).remove([url.slice(i + marker.length)]);
+    const i = ref.indexOf(marker);
+    return ref.startsWith('http') && i !== -1 ? ref.slice(i + marker.length) : ref;
+}
+
+async function removePhoto(ref) {
+    if (!supabaseReady || !isAdmin || ref.startsWith('data:')) return;
+    await sb.storage.from(PHOTO_BUCKET).remove([photoPath(ref)]);
+}
+
+// Ganti <img data-photo-path> dengan URL bertanda tangan (berlaku 1 jam)
+async function hydratePhotos() {
+    if (!supabaseReady) return;
+    const imgs = [...document.querySelectorAll('img[data-photo-path]')];
+    if (!imgs.length) return;
+    const paths = [...new Set(imgs.map(i => i.dataset.photoPath))];
+    const { data, error } = await sb.storage.from(PHOTO_BUCKET).createSignedUrls(paths, 3600);
+    if (error || !data) { console.error('Gagal memuat foto:', error); return; }
+    const map = Object.fromEntries(data.map(d => [d.path, d.signedUrl]));
+    imgs.forEach(i => { if (map[i.dataset.photoPath]) i.src = map[i.dataset.photoPath]; });
 }
 
 async function pullRemote() {
@@ -94,17 +106,23 @@ async function pullRemote() {
     }
 }
 
+function showSplashState(state) {
+    ['splash-loading', 'splash-login', 'splash-enter'].forEach(id =>
+        document.getElementById(id).classList.toggle('hidden', id !== 'splash-' + state));
+}
+
 async function initAuth() {
     updateAuthUI();
-    if (!supabaseReady) return;
+    if (!supabaseReady) { showSplashState('enter'); return; } // mode lokal
     const { data } = await sb.auth.getSession();
     isAdmin = !!data.session;
     updateAuthUI();
-    sb.auth.onAuthStateChange((_event, session) => {
+    sb.auth.onAuthStateChange((event, session) => {
         isAdmin = !!session;
         updateAuthUI();
     });
-    await pullRemote();
+    if (isAdmin) { await pullRemote(); showSplashState('enter'); }
+    else showSplashState('login');
 }
 
 initAuth();

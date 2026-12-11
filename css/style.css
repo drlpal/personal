@@ -128,3 +128,8 @@ body:not(.is-admin) #form-bucket {
 body:not(.is-admin) input[onchange^="toggleBucket"] {
     pointer-events: none;
 }
+
+/* Terkunci: semua isi disembunyikan sampai login */
+body.locked > *:not(#splash):not(script) {
+    display: none !important;
+}

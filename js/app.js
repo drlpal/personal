@@ -186,7 +186,7 @@ function renderMemories() {
             <div class="washi-tape"></div>
             <div>
                 <div class="w-full h-44 rounded-xl overflow-hidden mb-4 border border-borderWarm/60 bg-bgSoft">
-                    ${mem.photo ? `<img src="${escapeHTML(mem.photo)}" alt="${escapeHTML(mem.title)}" loading="lazy" class="w-full h-full object-cover">` : getIllustrationSVG(mem.illustration)}
+                    ${mem.photo ? `<img ${mem.photo.startsWith('data:') ? `src="${escapeHTML(mem.photo)}"` : `data-photo-path="${escapeHTML(typeof photoPath === 'function' ? photoPath(mem.photo) : mem.photo)}"`} alt="${escapeHTML(mem.title)}" loading="lazy" class="w-full h-full object-cover">` : getIllustrationSVG(mem.illustration)}
                 </div>
                 <div class="flex items-center justify-between gap-2 mb-1.5">
                     <span class="font-handwriting text-xl text-accent font-semibold">${escapeHTML(mem.date)}</span>
@@ -197,6 +197,7 @@ function renderMemories() {
             </div>
         </article>`;
     }).join('');
+    if (typeof hydratePhotos === 'function') hydratePhotos();
 }
 
 function renderLetters() {
@@ -691,7 +692,7 @@ function loadYouTubeAPI() {
 
 function toggleAmbientMusic() {
     if (audioOk) {
-        if (bgAudio.paused) bgAudio.play().catch(useYouTubeFallback); else bgAudio.pause();
+        if (bgAudio.paused) bgAudio.play().catch(() => {}); else bgAudio.pause();
         return;
     }
     if (!ytReady) {
@@ -783,7 +784,7 @@ function enterSite() {
     const splash = document.getElementById('splash');
     splash.classList.add('opacity-0', 'pointer-events-none');
     setTimeout(() => splash.remove(), 700);
-    document.body.classList.remove('overflow-hidden');
+    document.body.classList.remove('overflow-hidden', 'locked');
     toggleAmbientMusic();
 }
 document.body.classList.add('overflow-hidden');

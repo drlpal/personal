@@ -35,3 +35,17 @@ create policy "memories auth insert" on storage.objects
   for insert to authenticated with check (bucket_id = 'memories');
 create policy "memories auth delete" on storage.objects
   for delete to authenticated using (bucket_id = 'memories');
+
+-- =====================================================================
+-- KUNCI TOTAL: hanya user yang login yang boleh MEMBACA (jalankan bagian ini)
+-- =====================================================================
+drop policy if exists "public read" on public.ruang_kita;
+create policy "auth read" on public.ruang_kita
+  for select to authenticated using (true);
+revoke select on public.ruang_kita from anon;
+
+-- Bucket foto jadi privat (foto ditampilkan lewat URL bertanda tangan)
+update storage.buckets set public = false where id = 'memories';
+drop policy if exists "memories public read" on storage.objects;
+create policy "memories auth read" on storage.objects
+  for select to authenticated using (bucket_id = 'memories');

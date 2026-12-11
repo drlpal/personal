@@ -15,7 +15,7 @@
     <script src="js/tailwind.config.js"></script>
     <link rel="stylesheet" href="css/style.css">
 </head>
-<body class="font-sans antialiased selection:bg-accent selection:text-white min-h-screen flex flex-col">
+<body class="locked font-sans antialiased selection:bg-accent selection:text-white min-h-screen flex flex-col">
 
     <!-- Container Hati Mengambang -->
     <div id="hearts-container" aria-hidden="true"></div>
@@ -472,35 +472,6 @@
             <h4 class="text-xs font-semibold uppercase tracking-wider text-textMuted mt-5 mb-2">Pesan buatanmu</h4>
             <ul id="custom-notes-list" class="space-y-2"></ul>
         </div>
-    </div>
-
-    <!-- MODAL LOGIN -->
-    <div id="modal-login" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-sm p-4">
-        <div class="bg-bgCard rounded-3xl p-6 w-full max-w-sm border border-borderWarm shadow-xl">
-            <div class="flex items-center justify-between mb-4">
-                <h3 class="font-serif text-xl text-textMain">Masuk</h3>
-                <button onclick="closeModal('modal-login')" class="p-2 rounded-full hover:bg-bgSoft text-textMuted">&times;</button>
-            </div>
-            <form onsubmit="handleLogin(event)" class="space-y-3">
-                <input id="login-email" type="email" required autocomplete="email" placeholder="Email" class="w-full px-3.5 py-2.5 rounded-xl bg-bgMain border border-borderWarm text-sm text-textMain">
-                <input id="login-password" type="password" required autocomplete="current-password" placeholder="Password" class="w-full px-3.5 py-2.5 rounded-xl bg-bgMain border border-borderWarm text-sm text-textMain">
-                <p id="login-error" class="hidden text-xs text-red-500"></p>
-                <button id="login-submit" type="submit" class="w-full px-6 py-2.5 rounded-full bg-accent text-white text-sm font-semibold disabled:opacity-60">Masuk</button>
-            </form>
-        </div>
-    </div>
-
-    <!-- Musik latar (taruh file di assets/music/background.mp3) -->
-    <audio id="bg-audio" src="assets/music/background.mp3" loop preload="auto"></audio>
-
-    <!-- LAYAR PEMBUKA -->
-    <div id="splash" class="fixed inset-0 z-[100] flex flex-col items-center justify-center text-center px-6 bg-bgMain transition-opacity duration-700">
-        <div class="text-5xl mb-5 animate-pulse">💌</div>
-        <p class="font-editorial italic text-xl text-accent mb-2">Selamat datang di</p>
-        <h1 class="font-serif text-4xl sm:text-5xl font-bold text-textMain mb-2">Ruang Kita</h1>
-        <p id="splash-names" class="font-handwriting text-3xl text-textMuted mb-10"></p>
-        <button onclick="enterSite()" class="px-8 py-3 rounded-full bg-accent hover:bg-accentHover text-white font-semibold shadow-lg transition-all active:scale-95">Ketuk untuk masuk</button>
-        <p class="text-xs text-textMuted mt-4">🎵 Nyalakan suara untuk pengalaman terbaik</p>
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
