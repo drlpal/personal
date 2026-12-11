@@ -18,3 +18,8 @@ create policy "auth update" on public.ruang_kita
   for update to authenticated using (true) with check (true);
 create policy "auth delete" on public.ruang_kita
   for delete to authenticated using (true);
+
+-- Hak akses tabel (wajib di proyek Supabase baru; RLS tetap membatasi siapa yang boleh menulis)
+grant usage on schema public to anon, authenticated;
+grant select on public.ruang_kita to anon, authenticated;
+grant insert, update, delete on public.ruang_kita to authenticated;
