@@ -211,7 +211,10 @@
                             <span class="text-xs font-semibold uppercase tracking-wider text-accent flex items-center gap-1.5">
                                 <span>💌</span> Kapsul Pesan Hari Ini
                             </span>
-                            <button onclick="nextDailyNote()" class="text-xs text-textMuted hover:text-accent underline">Acak pesan lain</button>
+                            <div class="flex items-center gap-3">
+                                <button onclick="openModal('modal-add-note')" class="text-xs text-accent hover:underline font-semibold">+ Tambah pesan</button>
+                                <button onclick="nextDailyNote()" class="text-xs text-textMuted hover:text-accent underline">Acak pesan lain</button>
+                            </div>
                         </div>
                         <blockquote id="daily-note-text" class="font-editorial italic text-xl sm:text-2xl text-textMain leading-relaxed my-4">
                             "Jangan lupa minum air putih dan istirahat sebentar ya hari ini. Kamu sudah melakukan yang terbaik."
@@ -366,6 +369,12 @@
                     <input type="text" id="mem-date" required placeholder="Misal: 12 Mei 2024" class="w-full px-3.5 py-2.5 rounded-xl bg-bgMain border border-borderWarm text-sm text-textMain focus:outline-none focus:border-accent">
                 </div>
                 <div>
+                    <label class="block text-xs font-semibold text-textMuted mb-1">Foto (opsional)</label>
+                    <input type="file" id="mem-photo" accept="image/*" onchange="previewMemoryPhoto(this)" class="w-full text-xs text-textMuted file:mr-3 file:px-3 file:py-2 file:rounded-full file:border-0 file:bg-accentSoft file:text-accent file:font-semibold">
+                    <img id="mem-photo-preview" alt="Pratinjau foto" class="hidden mt-2 w-full h-36 object-cover rounded-xl border border-borderWarm">
+                    <p class="text-[11px] text-textMuted mt-1">Jika ada foto, foto menggantikan ilustrasi di bawah.</p>
+                </div>
+                <div>
                     <label class="block text-xs font-semibold text-textMuted mb-1">Pilih Suasana Ilustrasi</label>
                     <select id="mem-illustration" class="w-full px-3.5 py-2.5 rounded-xl bg-bgMain border border-borderWarm text-sm text-textMain focus:outline-none focus:border-accent">
                         <option value="coffee">☕ Kencan Kopi &amp; Obrolan Hangat</option>
@@ -440,6 +449,24 @@
                     <button type="submit" class="px-6 py-2.5 rounded-full bg-accent text-white text-sm font-semibold">Segel Amplop</button>
                 </div>
             </form>
+        </div>
+    </div>
+
+    <!-- MODAL TAMBAH PESAN KAPSUL -->
+    <div id="modal-add-note" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+        <div class="bg-bgCard border border-borderWarm rounded-3xl max-w-md w-full p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="font-serif text-2xl font-bold text-textMain">Pesan Kapsul Harian</h3>
+                <button onclick="closeModal('modal-add-note')" class="p-2 rounded-full hover:bg-bgSoft text-textMuted">&times;</button>
+            </div>
+            <form onsubmit="handleAddNote(event)" class="space-y-3">
+                <textarea id="new-note-text" rows="3" required maxlength="300" placeholder="Tulis pesan hangat untuk kapsul harian..." class="w-full px-3.5 py-2.5 rounded-xl bg-bgMain border border-borderWarm text-sm text-textMain focus:outline-none focus:border-accent"></textarea>
+                <div class="flex justify-end">
+                    <button type="submit" class="px-6 py-2.5 rounded-full bg-accent text-white text-sm font-semibold">Tambahkan</button>
+                </div>
+            </form>
+            <h4 class="text-xs font-semibold uppercase tracking-wider text-textMuted mt-5 mb-2">Pesan buatanmu</h4>
+            <ul id="custom-notes-list" class="space-y-2"></ul>
         </div>
     </div>
 

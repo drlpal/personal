@@ -23,3 +23,15 @@ create policy "auth delete" on public.ruang_kita
 grant usage on schema public to anon, authenticated;
 grant select on public.ruang_kita to anon, authenticated;
 grant insert, update, delete on public.ruang_kita to authenticated;
+
+-- Penyimpanan foto kenangan (bucket publik; hanya user login yang boleh unggah/hapus)
+insert into storage.buckets (id, name, public)
+values ('memories', 'memories', true)
+on conflict (id) do nothing;
+
+create policy "memories public read" on storage.objects
+  for select using (bucket_id = 'memories');
+create policy "memories auth insert" on storage.objects
+  for insert to authenticated with check (bucket_id = 'memories');
+create policy "memories auth delete" on storage.objects
+  for delete to authenticated using (bucket_id = 'memories');

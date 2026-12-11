@@ -5,7 +5,7 @@
 // - Jika config.js belum diisi: mode lokal (semua bisa edit, tersimpan di browser).
 // =========================================================================
 const SB_ROW_ID = 1;
-const PROTECTED_MODALS = ['modal-settings', 'modal-add-memory', 'modal-add-letter'];
+const PROTECTED_MODALS = ['modal-settings', 'modal-add-memory', 'modal-add-letter', 'modal-add-note'];
 const supabaseReady = !!(window.supabase && window.SUPABASE_URL && window.SUPABASE_ANON_KEY
     && !window.SUPABASE_URL.includes('YOUR_PROJECT_ID'));
 const sb = supabaseReady ? window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY) : null;
@@ -65,6 +65,23 @@ async function pushRemote() {
         console.error('Gagal sinkron ke Supabase:', error);
         showToast('Gagal menyimpan ke server ⚠️');
     }
+}
+
+const PHOTO_BUCKET = 'memories';
+
+async function uploadPhoto(blob) {
+    const path = `${Date.now()}_${Math.random().toString(36).slice(2, 8)}.jpg`;
+    const { error } = await sb.storage.from(PHOTO_BUCKET).upload(path, blob, { contentType: 'image/jpeg' });
+    if (error) throw error;
+    return sb.storage.from(PHOTO_BUCKET).getPublicUrl(path).data.publicUrl;
+}
+
+async function removePhoto(url) {
+    if (!supabaseReady || !isAdmin) return;
+    const marker = `/${PHOTO_BUCKET}/`;
+    const i = url.indexOf(marker);
+    if (i === -1) return;
+    await sb.storage.from(PHOTO_BUCKET).remove([url.slice(i + marker.length)]);
 }
 
 async function pullRemote() {

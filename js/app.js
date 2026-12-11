@@ -53,6 +53,7 @@ const defaultData = {
             body: 'Bukan hanya karena senyummu yang menenangkan, tapi karena cara kamu peduli pada hal-hal kecil, caramu mendengarkan ceritaku tanpa menghakimi, dan rasa aman yang selalu hadir setiap kali aku bersamamu.'
         }
     ],
+    dailyNotes: [],
     bucketList: [
         { id: 'b1', text: 'Road trip berdua menyusuri pantai saat matahari terbenam', done: true },
         { id: 'b2', text: 'Masak resep makan malam favorit bersama di dapur', done: false },
@@ -185,7 +186,7 @@ function renderMemories() {
             <div class="washi-tape"></div>
             <div>
                 <div class="w-full h-44 rounded-xl overflow-hidden mb-4 border border-borderWarm/60 bg-bgSoft">
-                    ${getIllustrationSVG(mem.illustration)}
+                    ${mem.photo ? `<img src="${escapeHTML(mem.photo)}" alt="${escapeHTML(mem.title)}" loading="lazy" class="w-full h-full object-cover">` : getIllustrationSVG(mem.illustration)}
                 </div>
                 <div class="flex items-center justify-between gap-2 mb-1.5">
                     <span class="font-handwriting text-xl text-accent font-semibold">${escapeHTML(mem.date)}</span>
@@ -290,20 +291,78 @@ function updateCounter() {
 // =========================================================================
 // INTERAKSI: KENANGAN, SURAT, BUCKET LIST, PENGATURAN
 // =========================================================================
-function handleAddMemory(e) {
+// Kompres foto di browser (maks 1200px, JPEG) sebelum diunggah
+function compressImage(file, maxSize = 1200, quality = 0.82) {
+    return new Promise((resolve, reject) => {
+        const img = new Image();
+        const url = URL.createObjectURL(file);
+        img.onload = () => {
+            const scale = Math.min(1, maxSize / Math.max(img.width, img.height));
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+            URL.revokeObjectURL(url);
+            canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('Gagal memproses foto')), 'image/jpeg', quality);
+        };
+        img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('File bukan gambar yang valid')); };
+        img.src = url;
+    });
+}
+
+function blobToDataURL(blob) {
+    return new Promise((resolve, reject) => {
+        const r = new FileReader();
+        r.onload = () => resolve(r.result);
+        r.onerror = reject;
+        r.readAsDataURL(blob);
+    });
+}
+
+// Simpan foto: ke Supabase Storage bila tersedia, jika tidak sebagai data URL (mode lokal)
+async function storePhoto(file) {
+    const blob = await compressImage(file);
+    if (typeof uploadPhoto === 'function' && supabaseReady) return uploadPhoto(blob);
+    return blobToDataURL(blob);
+}
+
+function previewMemoryPhoto(input) {
+    const box = document.getElementById('mem-photo-preview');
+    const file = input.files && input.files[0];
+    if (!file) { box.classList.add('hidden'); return; }
+    box.src = URL.createObjectURL(file);
+    box.classList.remove('hidden');
+}
+
+async function handleAddMemory(e) {
     e.preventDefault();
+    if (!canEdit()) return requireLogin();
     const title = document.getElementById('mem-title').value.trim();
     const date = document.getElementById('mem-date').value.trim();
     const illustration = document.getElementById('mem-illustration').value;
     const story = document.getElementById('mem-story').value.trim();
+    const file = document.getElementById('mem-photo').files[0];
 
     if (!title || !story) return;
+
+    const submitBtn = e.target.querySelector('button[type="submit"]');
+    submitBtn.disabled = true;
+    let photo = null;
+    try {
+        if (file) photo = await storePhoto(file);
+    } catch (err) {
+        console.error(err);
+        showToast('Gagal mengunggah foto ⚠️');
+        submitBtn.disabled = false;
+        return;
+    }
 
     appState.memories.unshift({
         id: 'm_' + Date.now(),
         title,
         date,
         illustration,
+        photo,
         story,
         rotate: (Math.random() * 3 - 1.5).toFixed(1) + 'deg'
     });
@@ -311,11 +370,15 @@ function handleAddMemory(e) {
     saveData();
     renderMemories();
     e.target.reset();
+    document.getElementById('mem-photo-preview').classList.add('hidden');
+    submitBtn.disabled = false;
     closeModal('modal-add-memory');
     showToast('Kenangan baru berhasil ditambahkan 📸');
 }
 
 function deleteMemory(id) {
+    const mem = appState.memories.find(m => m.id === id);
+    if (mem && mem.photo && typeof removePhoto === 'function') removePhoto(mem.photo);
     appState.memories = appState.memories.filter(m => m.id !== id);
     saveData();
     renderMemories();
@@ -468,14 +531,62 @@ const dailyNotes = [
 ];
 let noteIdx = 0;
 
+function getAllNotes() {
+    return [...(appState.dailyNotes || []).map(n => n.text), ...dailyNotes];
+}
+
+// Pesan awal dipilih berdasarkan hari, jadi berganti setiap hari
+function renderDailyNote(index) {
+    const all = getAllNotes();
+    if (index === undefined) index = Math.floor(Date.now() / 86400000) % all.length;
+    noteIdx = index % all.length;
+    document.getElementById('daily-note-text').textContent = all[noteIdx];
+}
+
 function nextDailyNote() {
-    noteIdx = (noteIdx + 1) % dailyNotes.length;
+    const all = getAllNotes();
+    noteIdx = (noteIdx + 1) % all.length;
     const el = document.getElementById('daily-note-text');
     el.style.opacity = 0;
     setTimeout(() => {
-        el.textContent = dailyNotes[noteIdx];
+        el.textContent = all[noteIdx];
         el.style.opacity = 1;
     }, 180);
+}
+
+function renderCustomNotes() {
+    const list = document.getElementById('custom-notes-list');
+    const notes = appState.dailyNotes || [];
+    list.innerHTML = notes.length ? notes.map(n => `
+        <li class="flex items-start justify-between gap-3 p-3 rounded-xl bg-bgMain border border-borderWarm text-sm text-textMain">
+            <span class="leading-relaxed">${escapeHTML(n.text)}</span>
+            <button onclick="deleteDailyNote('${n.id}')" class="text-xs text-textMuted hover:text-red-500 shrink-0">Hapus</button>
+        </li>`).join('')
+        : '<li class="text-xs text-textMuted">Belum ada pesan buatanmu.</li>';
+}
+
+function handleAddNote(e) {
+    e.preventDefault();
+    if (!canEdit()) return requireLogin();
+    const input = document.getElementById('new-note-text');
+    const text = input.value.trim();
+    if (!text) return;
+    appState.dailyNotes = appState.dailyNotes || [];
+    appState.dailyNotes.unshift({ id: 'n_' + Date.now(), text });
+    saveData();
+    input.value = '';
+    renderCustomNotes();
+    renderDailyNote(0); // tampilkan pesan baru
+    showToast('Pesan kapsul ditambahkan 💌');
+}
+
+function deleteDailyNote(id) {
+    if (!canEdit()) return requireLogin();
+    appState.dailyNotes = (appState.dailyNotes || []).filter(n => n.id !== id);
+    saveData();
+    renderCustomNotes();
+    renderDailyNote(0);
+    showToast('Pesan dihapus');
 }
 
 function sendVirtualHug() {
@@ -624,7 +735,7 @@ function escapeHTML(str) {
 
 // Tutup modal jika klik di luar area kartu
 window.addEventListener('click', (e) => {
-    ['modal-settings', 'modal-add-memory', 'modal-read-letter', 'modal-add-letter', 'modal-login'].forEach(id => {
+    ['modal-settings', 'modal-add-memory', 'modal-read-letter', 'modal-add-letter', 'modal-add-note', 'modal-login'].forEach(id => {
         const el = document.getElementById(id);
         if (e.target === el) closeModal(id);
     });
@@ -636,6 +747,8 @@ function initAll() {
     renderMemories();
     renderLetters();
     renderBucketList();
+    renderDailyNote();
+    renderCustomNotes();
     updateCounter();
 }
 
